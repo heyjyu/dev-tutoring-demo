@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM에서 '직접 코드 짜는 사람'으로 — 첫 수업 미리보기</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#121829; --panel2:#0f1422; --line:#1f2940;
+    --text:#e8edf7; --muted:#94a3c4; --soft:#b7c0db;
+    --accent:#6ea8ff; --accent2:#9b8cff; --green:#36d399; --amber:#fbbf24;
+    --code:#0a0e18;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:radial-gradient(1200px 700px at 80% -10%, #1a234a55,transparent),
+      radial-gradient(900px 600px at -10% 10%, #15183a55, transparent), var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",
+      "Segoe UI",Roboto,"Malgun Gothic",sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:0 22px}
+  a{color:var(--accent); text-decoration:none}
+
+  /* HERO */
+  header.hero{padding:78px 0 52px}
+  .eyebrow{display:inline-block; font-size:13px; letter-spacing:.12em; color:var(--accent);
+    border:1px solid var(--line); padding:6px 12px; border-radius:999px; background:#0e1426}
+  h1{font-size:42px; line-height:1.18; margin:20px 0 14px; letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{font-size:18px; color:var(--soft); max-width:660px}
+  .meta-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:26px}
+  .chip{font-size:13px; color:var(--muted); border:1px solid var(--line);
+    background:var(--panel); padding:7px 13px; border-radius:10px}
+
+  section{padding:34px 0; border-top:1px solid var(--line)}
+  h2{font-size:26px; margin:0 0 6px; letter-spacing:-.01em}
+  .sub{color:var(--muted); margin:0 0 22px}
+
+  /* philosophy cards */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px}
+  .card h3{margin:0 0 8px; font-size:16px}
+  .card p{margin:0; font-size:14px; color:var(--soft)}
+  .card .num{font-size:13px; color:var(--accent); font-weight:700}
+
+  /* roadmap */
+  .road{display:grid; gap:12px}
+  .phase{display:grid; grid-template-columns:108px 1fr; gap:16px; align-items:start;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px}
+  .phase .wk{font-size:13px; color:var(--accent); font-weight:700; padding-top:2px}
+  .phase h3{margin:0 0 4px; font-size:16px}
+  .phase p{margin:0; font-size:14px; color:var(--soft)}
+  .phase .tags{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+  .phase .tag{font-size:12px; color:var(--muted); background:var(--panel2);
+    border:1px solid var(--line); padding:3px 9px; border-radius:8px}
+
+  /* LIVE LESSON */
+  .lesson{background:linear-gradient(180deg,#101729,#0d1322);
+    border:1px solid var(--line); border-radius:18px; padding:22px; margin-top:8px}
+  .lesson-head{display:flex; align-items:center; gap:10px; margin-bottom:4px}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 0 #36d39966; animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 #36d39966}70%{box-shadow:0 0 0 9px #36d39900}100%{box-shadow:0 0 0 0 #36d39900}}
+  .steps{display:flex; gap:8px; margin:16px 0; flex-wrap:wrap}
+  .step-btn{font-size:13px; color:var(--soft); background:var(--panel2);
+    border:1px solid var(--line); padding:8px 13px; border-radius:10px; cursor:pointer; transition:.15s}
+  .step-btn:hover{border-color:var(--accent); color:var(--text)}
+  .step-btn.active{background:#16243f; border-color:var(--accent); color:#fff}
+  .prompt{background:#0e1730; border:1px solid #243456; border-left:3px solid var(--accent);
+    border-radius:10px; padding:13px 15px; font-size:14px; color:var(--soft); margin-bottom:14px}
+  .prompt b{color:var(--text)}
+  .editor-grid{display:grid; grid-template-columns:1fr; gap:12px}
+  .ed-label{font-size:12px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between}
+  textarea#code{width:100%; min-height:200px; background:var(--code); color:#dfe7fb;
+    border:1px solid var(--line); border-radius:12px; padding:14px; resize:vertical;
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:13.5px; line-height:1.7;
+    tab-size:2}
+  textarea#code:focus{outline:none; border-color:var(--accent)}
+  .run-row{display:flex; gap:10px; margin-top:12px; align-items:center}
+  button.run{background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#0a0e18;
+    font-weight:800; border:0; padding:11px 20px; border-radius:11px; cursor:pointer; font-size:14px}
+  button.run:hover{filter:brightness(1.08)}
+  button.reset{background:transparent; color:var(--muted); border:1px solid var(--line);
+    padding:11px 16px; border-radius:11px; cursor:pointer; font-size:13px}
+  .hint{font-size:12.5px; color:var(--muted)}
+  .out-label{font-size:12px; color:var(--muted); margin:16px 0 6px}
+  pre#out{background:#070b14; border:1px solid var(--line); border-radius:12px; padding:14px;
+    min-height:66px; margin:0; font-family:"SF Mono",ui-monospace,Menlo,monospace;
+    font-size:13px; color:var(--green); white-space:pre-wrap; word-break:break-word}
+  pre#out .err{color:#ff6b6b}
+  pre#out .muted{color:var(--muted)}
+
+  /* instruction widget */
+  .instruct{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px}
+  .toggle{display:inline-flex; background:var(--panel2); border:1px solid var(--line);
+    border-radius:12px; padding:4px; gap:4px; margin-bottom:18px}
+  .tg{border:0; background:transparent; color:var(--muted); padding:9px 16px; border-radius:9px;
+    cursor:pointer; font-size:14px; font-weight:700; transition:.15s}
+  .tg.active{background:#16243f; color:#fff}
+  .ins-grid{display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:14px}
+  .ins-col{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:15px}
+  .ins-cap{font-size:12px; color:var(--accent); font-weight:800; margin-bottom:10px; letter-spacing:.02em}
+  .ins-req{font-size:14.5px; color:var(--text); line-height:1.65}
+  .ins-think{margin:0; padding-left:18px}
+  .ins-think li{font-size:13px; color:var(--soft); margin-bottom:7px; line-height:1.5}
+  .ins-result{font-size:14px; color:var(--soft); line-height:1.65}
+  .ins-meta{margin-top:12px; font-size:13.5px; font-weight:800}
+  .ins-meta.bad{color:var(--amber)}
+  .ins-meta.good{color:var(--green)}
+  .ins-takeaway{margin:16px 0 0; background:#0e1730; border:1px solid #243456;
+    border-left:3px solid var(--accent2); border-radius:10px; padding:14px 16px; font-size:14px; color:var(--soft)}
+  .ins-takeaway b{color:var(--text)}
+  @media (max-width:720px){ .ins-grid{grid-template-columns:1fr} }
+
+  /* how it works */
+  .how{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+  .how .card p{font-size:14px}
+
+  /* cta */
+  .cta{text-align:center; padding:46px 0 70px}
+  .cta h2{font-size:28px}
+  .cta p{color:var(--soft); max-width:560px; margin:8px auto 0}
+  footer{color:var(--muted); font-size:12.5px; text-align:center; padding:22px 0 50px}
+
+  @media (max-width:720px){
+    h1{font-size:32px} .cards{grid-template-columns:1fr} .how{grid-template-columns:1fr}
+    .phase{grid-template-columns:1fr} .phase .wk{padding-top:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="eyebrow">개발 과외 지원 · 첫 수업 미리보기</span>
+    <h1>코드를 짜는 법을 넘어,<br><span class="grad">개발자처럼 사고하고 지시하는 법</span>까지.</h1>
+    <p class="lede">
+      PM/PO로서 이미 '무엇을 왜 만드는가'는 아십니다. 제가 더해드릴 건
+      <b style="color:var(--text)">개발자가 어떻게 사고하고 일하는가</b>, 그리고
+      <b style="color:var(--text)">어떻게 지시해야 개발자와 AI가 한 번에 제대로 움직이는가</b>입니다.
+      코드를 직접 짜보며 그 감각을 손에 익히게 해드립니다.
+    </p>
+    <div class="meta-row">
+      <span class="chip">주 1~2회 · 회당 90분</span>
+      <span class="chip">개발자처럼 사고하기</span>
+      <span class="chip">한 번에 통하는 지시법</span>
+      <span class="chip">손으로 짜며 이해</span>
+    </div>
+  </header>
+
+  <!-- PHILOSOPHY -->
+  <section>
+    <h2>가르치는 마음</h2>
+    <p class="sub">코드 문법보다, 개발자의 사고방식과 "통하는 지시법"을 이해하는 데 집중합니다.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>개발자처럼 사고하기</h3>
+        <p>개발자가 문제를 어떻게 잘게 쪼개고, 데이터를 어떻게 다루는지 — 그 사고 흐름을 옆에서 같이 따라가며 체화합니다.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>한 번에 통하는 지시</h3>
+        <p>같은 요청도 어떻게 말하느냐에 따라 결과가 천차만별. 개발자와 AI 모두에게서 원하는 걸 한 번에 끌어내는 지시법을 익힙니다.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>손으로 이해하기</h3>
+        <p>외우지 않습니다. 퍼널·전환율처럼 매일 보는 숫자를 직접 코드로 고쳐보며 "왜 이렇게 됐지?"가 스스로 풀리게 합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE LESSON -->
+  <section>
+    <h2>라이브 첫 수업 · 90초 맛보기</h2>
+    <p class="sub">실제 첫 수업의 한 토막입니다. 버튼으로 단계를 넘기고, 코드를 고쳐 <b style="color:var(--soft)">실행</b>을 눌러보세요.</p>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="live-dot"></span>
+        <strong>주제: 개발자는 "데이터를 어떻게 바꿀까"로 사고한다</strong>
+      </div>
+      <p class="hint">개발자의 머릿속을 그대로 따라가 봅니다 — 가입 유저 데이터를 받아, PM이 늘 궁금해하는 <b>전환율</b>을 한 단계씩 직접 계산해 보세요.</p>
+
+      <div class="steps">
+        <button class="step-btn active" data-step="0">1 · 데이터 들여다보기</button>
+        <button class="step-btn" data-step="1">2 · 조건으로 거르기</button>
+        <button class="step-btn" data-step="2">3 · 전환율 계산하기</button>
+        <button class="step-btn" data-step="3">★ 직접 풀어보기</button>
+      </div>
+
+      <div class="prompt" id="prompt"></div>
+
+      <div class="editor-grid">
+        <div>
+          <div class="ed-label"><span>📝 코드 (직접 수정 가능)</span><span>JavaScript</span></div>
+          <textarea id="code" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="run-row">
+        <button class="run" id="runBtn">▶ 실행</button>
+        <button class="reset" id="resetBtn">↺ 이 단계 코드로 되돌리기</button>
+        <span class="hint" id="hint"></span>
+      </div>
+
+      <div class="out-label">실행 결과 ↓</div>
+      <pre id="out"><span class="muted">실행을 누르면 여기에 결과가 나옵니다.</span></pre>
+    </div>
+  </section>
+
+  <!-- INSTRUCTION -->
+  <section>
+    <h2>개발자에게 지시하는 법 · 같은 기능, 두 가지 요청</h2>
+    <p class="sub">코드를 직접 안 짜도, <b style="color:var(--soft)">어떻게 요청하느냐</b>에 따라 결과와 속도가 달라집니다. 토글을 눌러 직접 비교해 보세요.</p>
+
+    <div class="instruct">
+      <div class="toggle">
+        <button class="tg active" data-mode="vague">🙂 모호하게 지시</button>
+        <button class="tg" data-mode="clear">🎯 개발자처럼 지시</button>
+      </div>
+
+      <div class="ins-grid">
+        <div class="ins-col">
+          <div class="ins-cap">당신의 요청</div>
+          <div class="ins-req" id="insReq"></div>
+        </div>
+        <div class="ins-col">
+          <div class="ins-cap">개발자(또는 AI) 머릿속</div>
+          <ul class="ins-think" id="insThink"></ul>
+        </div>
+        <div class="ins-col">
+          <div class="ins-cap">결과</div>
+          <div class="ins-result" id="insResult"></div>
+          <div class="ins-meta" id="insMeta"></div>
+        </div>
+      </div>
+
+      <p class="ins-takeaway">
+        차이는 <b>'코딩 실력'</b>이 아니라 <b>'무엇을 정의했는가'</b>입니다. 좋은 지시 = 개발자가 추측해야 할
+        결정들을 미리 채워주는 것. 이 감각을 익히면 개발자와도, AI와도 속도가 몇 배 빨라집니다 — 제 수업의 핵심 목표입니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section>
+    <h2>12주 로드맵 (예시)</h2>
+    <p class="sub">"코드를 읽을 줄 안다" → "혼자 작은 기능을 만든다"까지. 첫 미팅에서 목표에 맞춰 조정합니다.</p>
+    <div class="road">
+      <div class="phase">
+        <div class="wk">1–3주</div>
+        <div>
+          <h3>변수·함수·데이터 — 손에 붙이기</h3>
+          <p>프로그램이 데이터를 어떻게 들고, 옮기고, 바꾸는지. 위 미니수업이 바로 이 단계입니다.</p>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">함수/배열</span><span class="tag">디버깅 습관</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="wk">4–6주</div>
+        <div>
+          <h3>API와 데이터 — 서비스가 말을 주고받는 법</h3>
+          <p>프론트가 서버에 무엇을 어떻게 요청하는지. 내 서비스의 네트워크 탭을 같이 뜯어봅니다.</p>
+          <div class="tags"><span class="tag">HTTP/JSON</span><span class="tag">REST API</span><span class="tag">fetch</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="wk">7–9주</div>
+        <div>
+          <h3>화면을 직접 만든다</h3>
+          <p>작동하는 한 페이지를 처음부터 끝까지. 기획서가 아니라 동작하는 결과물로 끝냅니다.</p>
+          <div class="tags"><span class="tag">HTML/CSS</span><span class="tag">React 입문</span><span class="tag">상태관리</span></div>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="wk">10–12주</div>
+        <div>
+          <h3>나만의 미니 프로젝트 + AI 협업</h3>
+          <p>실제로 쓰고 싶은 작은 도구를 직접 만들고 배포. AI에게 코드를 시키고 검증하는 워크플로우까지.</p>
+          <div class="tags"><span class="tag">배포</span><span class="tag">Git</span><span class="tag">AI 페어코딩</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section>
+    <h2>수업은 이렇게</h2>
+    <p class="sub"></p>
+    <div class="how">
+      <div class="card"><h3>🗣 90분, 7:3</h3><p>설명 30%, 직접 손으로 짜기 70%. 막히는 지점에서 멈추고 같이 뚫습니다.</p></div>
+      <div class="card"><h3>🎯 매주 작은 결과물</h3><p>"이번 주에 이걸 만들었다"가 남도록. 손에 잡히는 진척이 동기를 만듭니다.</p></div>
+      <div class="card"><h3>💬 수업 사이에도</h3><p>막히면 메신저로 질문. 다음 수업까지 혼자 끙끙 앓지 않게 합니다.</p></div>
+      <div class="card"><h3>🤝 그 이상</h3><p>좋은 인연과 네트워크. 창업 준비 중이시라면 기술 파트너의 시선으로도 함께 봅니다.</p></div>
+    </div>
+  </section>
+
+  <!-- INSTRUCTOR -->
+  <section>
+    <h2>가르치는 사람</h2>
+    <p class="sub">프론트도, 백엔드도, 그 사이의 경계도 직접 넘어봤습니다. 그래서 PM님이 개발의 <b style="color:var(--soft)">전체 그림</b>을 잡도록 도울 수 있습니다.</p>
+    <div class="road">
+      <div class="phase">
+        <div class="wk">FRONTEND</div>
+        <div>
+          <h3>어노테이션 AI · 프론트엔드 개발</h3>
+          <p>실제 서비스의 프론트엔드를 직접 만들며, 화면이 어떻게 데이터를 받아 사용자에게 보여지는지를 현업에서 익혔습니다.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="wk">FULL-STACK</div>
+        <div>
+          <h3>인력 부족 → 백엔드까지</h3>
+          <p>팀 인원이 부족해 백엔드 영역까지 맡게 됐습니다. 덕분에 프론트와 백엔드가 어떻게 맞물려 하나의 서비스로 돌아가는지를 몸으로 이해하게 됐습니다.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="wk">BACKEND</div>
+        <div>
+          <h3>메가테라 부트캠프 · 백엔드</h3>
+          <p>백엔드 개발자로 제대로 전향하기 위해 메가테라에서 체계적으로 학습했습니다. "어쩌다 다뤄본" 수준을 넘어, 기초부터 다시 다졌습니다.</p>
+        </div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:16px">저 역시 프론트에서 백엔드로 경계를 넘으며 막막했던 시기가 있었습니다. 그 길을 먼저 걸어본 사람으로서, PM님이 같은 벽에서 덜 헤매도록 안내하겠습니다.</p>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta">
+    <h2>첫 미팅에서, 목표를 코드로 그려드릴게요.</h2>
+    <p>이 페이지도 제가 직접 짠 한 개의 HTML 파일입니다. 외부 라이브러리 없이, 위 에디터까지 전부요.
+       편하게 연락 주세요 — 어디서 시작하면 좋을지부터 같이 잡겠습니다.</p>
+  </div>
+
+  <footer>
+    이 데모 자체가 포트폴리오입니다 · 단일 HTML 파일 · 인터넷 연결 없이 작동
+  </footer>
+
+</div>
+
+<script>
+const STEPS = [
+  {
+    prompt: '<b>1단계.</b> 먼저 데이터가 어떻게 생겼는지 봅니다. 유저 5명, 각자 가입은 했고 그중 일부만 결제했어요. <code>console.log</code>로 데이터를 그냥 찍어보세요. <b>▶ 실행</b>을 눌러보세요.',
+    hint: '아무것도 안 고쳐도 됩니다. 그냥 실행만!',
+    code:
+`// PM이 매일 보는 그 데이터. 코드에선 이렇게 생겼습니다.
+const users = [
+  { name: "지우",  paid: true  },
+  { name: "민준",  paid: false },
+  { name: "서연",  paid: true  },
+  { name: "도윤",  paid: false },
+  { name: "하은",  paid: true  },
+];
+
+console.log("전체 유저:", users.length, "명");
+console.log(users);`
+  },
+  {
+    prompt: '<b>2단계.</b> 이제 "결제한 사람만" 걸러냅니다. <code>filter</code>는 조건에 맞는 것만 남기는 도구예요. 결과를 보고, 다음엔 <code>paid: true</code>를 <code>false</code>로 바꿔 실행해 보세요. 숫자가 어떻게 변하나요?',
+    hint: 'filter = "조건에 맞는 것만 남겨줘"',
+    code:
+`const users = [
+  { name: "지우",  paid: true  },
+  { name: "민준",  paid: false },
+  { name: "서연",  paid: true  },
+  { name: "도윤",  paid: false },
+  { name: "하은",  paid: true  },
+];
+
+// 결제한 사람만 남기기
+const payers = users.filter(u => u.paid === true);
+
+console.log("결제 유저:", payers.length, "명");
+console.log(payers.map(u => u.name));`
+  },
+  {
+    prompt: '<b>3단계.</b> 전환율 = 결제자 ÷ 전체 × 100. PM이 매일 쓰는 그 숫자를, 이제 코드 한 줄로 직접 계산합니다. 유저를 추가하거나 <code>paid</code> 값을 바꿔보며 전환율이 어떻게 움직이는지 실험해 보세요.',
+    hint: '데이터를 바꾸면 숫자가 즉시 따라옵니다 — 이게 코드의 힘.',
+    code:
+`const users = [
+  { name: "지우",  paid: true  },
+  { name: "민준",  paid: false },
+  { name: "서연",  paid: true  },
+  { name: "도윤",  paid: false },
+  { name: "하은",  paid: true  },
+];
+
+const total  = users.length;
+const payers = users.filter(u => u.paid).length;
+const rate   = (payers / total) * 100;
+
+console.log("전체:", total, "명");
+console.log("결제:", payers, "명");
+console.log("전환율:", rate.toFixed(1) + "%");`
+  },
+  {
+    prompt: '<b>★ 직접 풀어보기.</b> 이번엔 금액(amount)이 추가됐습니다. <b>결제한 사람들의 평균 결제액</b>을 구해보세요. 비어있는 줄을 채우면 됩니다. 막히면? 그게 바로 첫 수업에서 같이 푸는 지점이에요. 🙂',
+    hint: '힌트: 합계 ÷ 인원. reduce 또는 for문 무엇이든 OK.',
+    code:
+`const users = [
+  { name: "지우",  paid: true,  amount: 12000 },
+  { name: "민준",  paid: false, amount: 0     },
+  { name: "서연",  paid: true,  amount: 30000 },
+  { name: "도윤",  paid: false, amount: 0     },
+  { name: "하은",  paid: true,  amount: 9000  },
+];
+
+const payers = users.filter(u => u.paid);
+
+// TODO: payers의 amount를 모두 더해 sum에 담아보세요.
+let sum = 0;
+// 여기에 코드를 작성 (예: payers.forEach(u => sum += u.amount); )
+
+const avg = sum / payers.length;
+console.log("결제자 수:", payers.length);
+console.log("평균 결제액:", avg, "원");`
+  },
+];
+
+let current = 0;
+const $code = document.getElementById('code');
+const $out  = document.getElementById('out');
+const $prompt = document.getElementById('prompt');
+const $hint = document.getElementById('hint');
+const $btns = [...document.querySelectorAll('.step-btn')];
+
+function loadStep(i, keepCode){
+  current = i;
+  $btns.forEach((b,idx)=>b.classList.toggle('active', idx===i));
+  $prompt.innerHTML = STEPS[i].prompt;
+  $hint.textContent = STEPS[i].hint;
+  if(!keepCode){ $code.value = STEPS[i].code; }
+  $out.innerHTML = '<span class="muted">실행을 누르면 여기에 결과가 나옵니다.</span>';
+}
+
+$btns.forEach((b,idx)=>b.addEventListener('click',()=>loadStep(idx)));
+document.getElementById('resetBtn').addEventListener('click',()=>loadStep(current));
+
+function run(){
+  const logs = [];
+  const fakeConsole = {
+    log:(...a)=>logs.push(a.map(fmt).join(' ')),
+    error:(...a)=>logs.push('⚠ '+a.map(fmt).join(' ')),
+  };
+  try{
+    const fn = new Function('console', $code.value);
+    fn(fakeConsole);
+    if(logs.length===0){
+      $out.innerHTML = '<span class="muted">실행됐어요. (console.log로 출력해 보세요!)</span>';
+    } else {
+      $out.textContent = logs.join('\n');
+    }
+  }catch(e){
+    $out.innerHTML = '<span class="err">에러: '+escapeHtml(e.message)+
+      '</span>\n<span class="muted">→ 괜찮아요. 에러를 읽는 법부터가 첫 수업입니다.</span>';
+  }
+}
+function fmt(v){
+  if(typeof v==='object'){ try{ return JSON.stringify(v,null,0); }catch{ return String(v); } }
+  return String(v);
+}
+function escapeHtml(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+document.getElementById('runBtn').addEventListener('click', run);
+// Cmd/Ctrl+Enter 로 실행
+$code.addEventListener('keydown', e=>{
+  if((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); run(); }
+});
+
+loadStep(0);
+
+// --- 지시법 위젯 ---
+const INS = {
+  vague:{
+    req:'"회원 목록에 검색 기능 좀 넣어주세요."',
+    think:[
+      '무엇으로 검색하지? 이름? 이메일?',
+      '일부만 입력해도 찾아야 하나?',
+      '대소문자는 구분해야 하나?',
+      '결과가 없으면 뭘 보여주지?',
+      '버튼을 눌러야 하나, 입력 즉시인가?',
+    ],
+    result:'빠진 결정만큼 개발자가 추측해서 만듭니다 → 데모 → "이게 아닌데" → 다시. 왕복이 반복됩니다.',
+    meta:'🔁 재작업 약 3회 · ⏱ 예상 2일', cls:'bad'
+  },
+  clear:{
+    req:'"회원 목록 위에 검색창을 넣어주세요. ① 이름 기준 ② 부분 일치 ③ 대소문자 무시 ④ 입력 즉시 필터링 ⑤ 결과 없으면 \'검색 결과가 없습니다\' 표시."',
+    think:[
+      '명확하다 — 이름 부분일치 필터.',
+      '입력 즉시(onChange) 처리하면 되겠군.',
+      '빈 결과 메시지까지 정의돼 있다.',
+      '추측할 게 없다 → 바로 구현 시작.',
+    ],
+    result:'한 번에 의도대로 나옵니다. 되묻거나 다시 만들 일이 거의 없습니다.',
+    meta:'✅ 재작업 0회 · ⏱ 예상 반나절', cls:'good'
+  },
+};
+function loadIns(mode){
+  const d = INS[mode];
+  document.querySelectorAll('.tg').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('insReq').textContent = d.req;
+  document.getElementById('insThink').innerHTML = d.think.map(t=>'<li>'+t+'</li>').join('');
+  document.getElementById('insResult').textContent = d.result;
+  const m = document.getElementById('insMeta');
+  m.textContent = d.meta; m.className = 'ins-meta '+d.cls;
+}
+document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',()=>loadIns(b.dataset.mode)));
+loadIns('vague');
+</script>
+</body>
+</html>
